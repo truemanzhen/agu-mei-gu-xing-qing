@@ -221,6 +221,22 @@ footer a{text-decoration:underline;text-underline-offset:2px}
 .expand-btn{width:100%;padding:12px;border:1px solid var(--line);background:var(--surface);border-radius:12px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ink);min-height:44px}
 .expand-btn:hover{background:var(--surface2)}
 
+/* events board */
+.evt-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:760px){.evt-grid{grid-template-columns:1fr}}
+.evt{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.evt-top{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.evt-time{font-size:12px;font-weight:700;color:var(--muted)}
+.evt h3{margin:0 0 6px;font-size:15px;line-height:1.45}
+.evt p{margin:0;font-size:13px;line-height:1.65;color:var(--muted)}
+.evt p b{color:var(--ink)}
+.evt .imp{margin-top:8px;font-size:12px;line-height:1.6;border-top:1px dashed var(--line);padding-top:8px;color:var(--muted)}
+.evt .imp b{color:var(--ink)}
+.evt .src{margin-top:6px}
+.tag.neg{background:var(--down-bg);color:var(--down)}
+.tag.pos{background:var(--up-bg);color:var(--up)}
+.tag.mix{background:var(--accent-bg);color:var(--accent)}
+
 /* widget */
 .widget-view{display:none}
 html[data-hatch-view="widget"] .app-view{display:none}
@@ -275,6 +291,138 @@ html[data-hatch-size="watch_round"] .w-mid,html[data-hatch-size="watch_round"] .
     <div class="kpi"><label>费城半导体指数</label><div class="val mono" style="color:var(--down)">-6.40%</div><div class="sub">年内仍 +32%，但单日重挫</div></div>
     <div class="kpi"><label>英伟达 NVDA</label><div class="val mono">$138.81</div><div class="sub" style="color:var(--down);font-weight:700">-7.81% · -$11.76</div></div>
   </div>
+
+  <!-- 信息大屏 -->
+  <section class="section" id="events">
+    <div class="section-head"><h2>📺 信息大屏 · 影响股价的重要事件</h2><p>12月4日（最近交易日）+ 12月5日 · 按市场影响排序 · 时间为北京时间</p></div>
+    <div class="snapshot-note" style="margin:0 0 12px">
+      <span>🗓️</span>
+      <div><b>先说明两件事：</b>12月5日是周六，A股、美股都休市，所以大屏主体是 <b>12月4日</b>发生的事件；另外，截至 12月5日晚间，<b>未检索到央行、证监会、国务院当天发布的新公告</b>（这是“没查到”，不等于绝对没有）——国内政策面最近的大事是 11月27日的稳市表态和 11月30日生效的两融保证金比例下调，列在下方作背景。</div>
+    </div>
+
+    <div class="evt-grid">
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4 上午</span><span class="tag">AI / 美股科技</span><span class="tag neg">利空 · 全球 AI 链</span></div>
+        <h3>华尔街日报：OpenAI 年化营收停在约 500 亿美元，两个月没涨</h3>
+        <p>WSJ 援引知情人士称，OpenAI 11 月底年化营收约 <b>500 亿美元</b>，与 9 月底基本持平，比内部 Q4 目标低近 <b>20%</b>；被归因于 GPT-6.2（11/17 发布）反响平平、Anthropic 在编程工具上抢份额。OpenAI 到 2030 年的算力承诺约 7,500 亿美元，约为当前年化营收的 15 倍。</p>
+        <div class="imp"><b>影响：</b>这是 12/4 全球抛售的导火索。英伟达、AMD、博通、美光、甲骨文、CoreWeave 及三星、SK 海力士等存储链全线承压；相对受益的是 Anthropic（见下方）。</div>
+        <p class="src">来源：<a href="https://www.wsj.com/tech/ai/anthropic-ipo-openai-funding-a98add56" target="_blank" rel="noopener">Wall Street Journal</a>（付费墙，路透/CNA/AP 同日有转述）</p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/5 约 06:00</span><span class="tag">英伟达</span><span class="tag neg">利空 · 英伟达及半导体</span></div>
+        <h3>英伟达延迟提交 10-Q，自曝内控存在“重大缺陷”</h3>
+        <p>英伟达向 SEC 提交延期通知（NT-10Q）：因董事会 11月8日启动的调查，公司认定内控存在<b>重大缺陷</b>，称高管层“未能营造恰当的合规基调”，此前管理层与审计方普华永道关于内控有效性的结论<b>不应再被采信</b>。但公司同时强调：<b>缺陷并未导致已发布历史财报出现错报</b>，预计在 5 天宽限期内补交。</p>
+        <div class="imp"><b>影响：</b>NVDA 12/4 常规交易 <b>-7.81%</b> 至 $138.81，盘后再跌约 3%–3.7%；费城半导体指数 -6.4%。周一看补交的 10-Q 原文和市场跟进反应。</div>
+        <p class="src">来源：<a href="https://www.wsj.com/finance/regulation/nvidia-delays-quarterly-report-due-to-material-weaknesses-in-internal-controls-4543b645" target="_blank" rel="noopener">WSJ</a> · <a href="https://www.barrons.com/articles/nvidia-stock-price-jensen-huang-10q-8c94c0fb" target="_blank" rel="noopener">Barron's</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3 23:00</span><span class="tag">英伟达 / 出口管制</span><span class="tag neg">利空 · 英伟达</span></div>
+        <h3>黄仁勋在参议院作证：承认装有英伟达芯片的电脑“正被走私”到中国</h3>
+        <p>在参议院银行委员会 3 个多小时的公开听证上，黄仁勋对主席 Tim Scott 表示“遗憾的是，我相信装有我们芯片的电脑确实在被走私”，推翻了多年的否认口径。他称英伟达并未明知故犯地向可能转运的客户供货，并宣布新设首席合规官、董事会国家安全/出口管制委员会和芯片追踪技术。12/4 公布的众议院闭门作证记录里，他说了 138 次“我不记得”、122 次“我不知道”。</p>
+        <div class="imp"><b>影响：</b>利空英伟达及对华敞口大的芯片/设备股；中期利好国产芯片替代叙事。商务部长 Lutnick 12/17 还要就同一议题到该委员会作证。</div>
+        <p class="src">来源：<a href="https://www.aljazeera.com/amp/news/2026/12/3/nvidia-ceo-jensen-huang-testifies-before-us-senate-key-takeaways" target="_blank" rel="noopener">Al Jazeera</a> · <a href="https://asia.nikkei.com/business/tech/semiconductors/nvidia-chips-are-being-smuggled-jensen-huang-tells-senate-hearing" target="_blank" rel="noopener">Nikkei Asia</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4 21:30</span><span class="tag">美国宏观</span><span class="tag mix">混合 · 利率偏鸽、增长偏空</span></div>
+        <h3>美国 11 月非农意外减少 6,000 人，预期是增加约 8.6–9 万</h3>
+        <p>非农就业 <b>-6,000</b>（WSJ 调查预期 +86,000、路透调查 +90,000）；10 月下修至 +144,000、9 月下修至 +3,000，两月合计下修 78,000。失业率 <b>4.0%</b>（10 月 4.1%），但部分原因是劳动力减少 17.8 万人、参与率降至 61.8%。时薪环比 +0.2%、同比 +3.0%。</p>
+        <div class="imp"><b>影响：</b>美债收益率回落（10 年期约 5.02%–5.04%、2 年期约 4.80%），美元指数跌至约 104.7–104.9；但<b>没有改变 12/9 加息 25bp 的近共识预期</b>（路透 11/30–12/2 调查的 93 位经济学家全部预期 +25bp；期货隐含概率各口径在 88%–97% 之间，不一致，别只看一个数）。</div>
+        <p class="src">来源：<a href="https://www.reuters.com/world/us/us-economy-unexpectedly-shed-jobs-november-unemployment-rate-falls-40-2026-12-04/" target="_blank" rel="noopener">Reuters</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4 15:00 收盘</span><span class="tag">A股盘面</span><span class="tag neg">利空 · 成长/AI 硬件</span></div>
+        <h3>A股放量普跌：成交 2.04 万亿，超 5,000 只下跌，AI 硬件领跌</h3>
+        <p>上证 -1.24%、深成指 -3.03%、创业板 -4.48%、科创50 -1.60%、北证50 -5.73%；三市成交 <b>¥2.04 万亿</b>（沪深两市口径为 2.02 万亿），较前日放量约 3,958 亿。下跌家数口径有分歧：新浪/搜狐约 5,100 只、个别汇总约 4,800 只，差异在统计范围，本页采用三市口径的“超 5,000 只”。天孚通信 -11%+、中际旭创 -9%+（成交超 250 亿）、新易盛 -8%+。沪深300 ETF 放巨量（510300 成交 158.9 亿、为前日 6.4 倍），<b>与“国家队”托底或机构调仓都相容，未证实是哪一种</b>。</p>
+        <div class="imp"><b>影响：</b>利空白酒、银行逆势收红（茅台重返 1,500 元、金徽酒涨停），量子/网安逆势涨停——资金在往防御和新题材撤。</div>
+        <p class="src">来源：<a href="https://finance.sina.com.cn/stock/estate/integration/2026-12-04/doc-inkayctk9631531.shtml" target="_blank" rel="noopener">新浪财经</a> · <a href="https://www.sohu.com/a/1110394934_121347613" target="_blank" rel="noopener">搜狐</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4 亚洲收盘</span><span class="tag">亚太市场</span><span class="tag neg">利空 · 亚洲 AI 供应链</span></div>
+        <h3>亚太 AI 股集体跳水：韩国 KOSPI -5.01%，日经 -2.70%</h3>
+        <p>KOSPI 收 5,241.55，盘中一度 +3% 后翻绿，结束六连涨，程序化交易一度暂停；日经收 59,944.73，为 11/27 以来首次收在 60,000 下方；台股 -2.57%，恒指 -1.17%。三星电子 -6.07%、SK 海力士 -6.28%。软银集团（OpenAI 大股东）盘中一度 +15%，收盘 <b>-7.04%</b>。</p>
+        <div class="imp"><b>影响：</b>说明重定价的不只是英伟达一家——OpenAI 营收故事把整条 AI 资本开支链（存储、设备、代工）一起 repricing 了。</div>
+        <p class="src">来源：<a href="https://chipdispatch.com/articles/kospi-drops-5-as-openai-revenue-report-hits-asian-ai-stocks" target="_blank" rel="noopener">Chip Dispatch（综合 Yonhap/Nikkei/CNA）</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/5 05:00</span><span class="tag">美股盘面</span><span class="tag neg">利空 · 美股科技/半导体</span></div>
+        <h3>美股收盘：纳指 -2.37%，费城半导体 -6.4%，甲骨文创三年新低</h3>
+        <p>道指 -0.77%、标普500 -1.47%、纳指 -2.37%、纳指100 -2.59%、罗素2000 -0.21%。个股：甲骨文 -9.5%（三年新低）、CoreWeave -12.23%、博通约 -8%、AMD 约 -8%、美光 -4.47%、Alphabet 约 -2%、亚马逊 -1.65%、苹果 -0.28%。标普 11 个板块里有三分之二其实是涨的——杀伤集中在科技/AI。</p>
+        <div class="imp"><b>影响：</b>给周一 A股开盘定了弱势基调；防御/价值相对跑赢，Anthropic 是唯一的大例外（见下方）。</div>
+        <p class="src">来源：<a href="https://www.channelnewsasia.com/world/wall-street-us-stocks-jobs-nvidia-ai-6606081" target="_blank" rel="noopener">CNA / Reuters</a> · <a href="https://www.cboe.com/insights/posts/market-gets-a-one-two-punch/" target="_blank" rel="noopener">CBOE</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/2–12/3</span><span class="tag">量子 / 网络安全</span><span class="tag pos">利好 · 量子与网安；利空 · 加密资产</span></div>
+        <h3>NSA 警告 + 八家美国科技巨头联合发声：尽快迁移到后量子密码标准</h3>
+        <p>12/2，NSA、国家网络主任办公室与 CISA 表示前沿 AI 已展现出对密码体系有“现实影响”的解题能力，称 AI+量子威胁“重大”，但同时明确<b>近期进展并不构成即时、广泛的威胁</b>。12/3，亚马逊、Anthropic、苹果、Cloudflare、谷歌、微软、OpenAI、甲骨文发表内容一致的联合声明，支持按 NIST 后量子密码（PQC）标准加速迁移。背景是 Anthropic 11/30 发表的格密码研究——Cloudflare 研究人员称该攻击<b>纯属理论</b>，尚无任何在用系统被攻破的实例。</p>
+        <div class="imp"><b>影响：</b>A股量子/网安股 12/4 逆势涨停（成都华微、三未信安 20cm，格尔软件 5 天 4 板）；美股 Fortinet 当日 +8.31% 为纳指100 涨幅第一。涨的是“迁移支出预期”，不是已证实的攻破事件。</div>
+        <p class="src">来源：<a href="https://www.reuters.com/legal/government/anthropic-others-support-us-post-quantum-encryption-guidance-2026-12-03/" target="_blank" rel="noopener">Reuters</a> · <a href="https://www.nature.com/articles/d41586-026-03971-7" target="_blank" rel="noopener">Nature</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3–12/4</span><span class="tag">加密资产</span><span class="tag neg">利空 · 加密相关股</span></div>
+        <h3>比特币跌至两年低点：单日一度跌约 14%</h3>
+        <p>受加密恐慌情绪驱动，比特币 12/3 跌 13.7% 至约 $51,500（12/2 还在 $59,000 上方、2026 年初约 $97,000）；12/4 路透快照为 $51,551（-3.7%），CNBC 称盘中一度跌破 $50,000、最低约 $47,468——<b>价格变动极快，任一数字都是时点快照</b>。以太币、Solana 同步大跌。没有任何公开证据显示比特币的密码学已被攻破，NSA/科技公司的声明也未点名比特币。</p>
+        <div class="imp"><b>影响：</b>利空交易所、矿企、加密 ETF 等敞口；黄金当日约 $3,807、+0.96%，避险资金有分流。</div>
+        <p class="src">来源：<a href="https://www.devdiscourse.com/article/international/4016382-global-markets-stocks-drop-as-ai-jitters-return-bitcoin-extends-fall-on-encryption-fear" target="_blank" rel="noopener">Reuters 经 Devdiscourse 转载</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3</span><span class="tag">对华芯片限制</span><span class="tag mix">未成法 · 利空英伟达/ASML，利好国产替代</span></div>
+        <h3>美国国会推进把三项对华 AI 芯片法案塞进国防授权法案（NDAA）</h3>
+        <p>参议院银行委员会主席 Tim Scott 12/3 拍板，将三项法案挂靠必过的 NDAA：《AI Overwatch Act》（至少 18 个月内禁止向中国等国出售 Blackwell 级处理器，并限制中国 AI 公司远程使用海外数据中心的高端芯片）、《Chip Security Act》（要求商务部对出口高端 AI 芯片做定位追踪/库存监控）、《MATCH Act》（进一步限制 ASML、东京电子可向中国出售的设备）。<b>这还不是法律</b>——NDAA 仍需两院通过并签署，条款仍可能变动。</p>
+        <div class="imp"><b>影响：</b>利空英伟达、ASML、东京电子的对华销售；利好华为昇腾、寒武纪等国产替代叙事。英伟达此前在财报会上已表示停止销售获准对华的 H200。</div>
+        <p class="src">来源：<a href="https://longbridge.com/en/news/307700916" target="_blank" rel="noopener">Bloomberg 经 Longbridge 转载</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3 美股盘后</span><span class="tag">Anthropic</span><span class="tag pos">利好 · Anthropic</span></div>
+        <h3>Anthropic 将于 12月21日纳入纳斯达克100指数，估算被动买盘约 127 亿美元</h3>
+        <p>纳斯达克 12/3 宣布，Anthropic（ANT）按 Fast Entry 规则在 <b>12月21日（周一）开盘前</b>成为纳指100成分股，与年度重组同步；完整增删名单 12/11 盘后公布。摩根大通估算指数基金需买入约 <b>$127 亿</b>。12/4 Anthropic 从盘中低点 $111.52 拉回，收 <b>+4.10%</b> 至 $126.00，市值约 1.65 万亿美元——OpenAI 坏消息里最明确的相对赢家。</p>
+        <div class="imp"><b>影响：</b>12/21 前后 QQQ 等跟踪资金有被动买盘；12/11 看谁被剔除（被剔除者相对利空）。</div>
+        <p class="src">来源：<a href="https://www.nasdaq.com/press-release/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual-december" target="_blank" rel="noopener">Nasdaq 官方公告</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3 上海</span><span class="tag">中国政策 / 央行</span><span class="tag pos">利好 · 中国 AI 融资环境</span></div>
+        <h3>潘功胜：加强对 AI 企业的融资支持，中国头部模型公司融资结构“相对稳健”</h3>
+        <p>在上海举行的央行–IMF“AI、货币政策与金融稳定”高层研讨会上，央行行长潘功胜表示将通过更强、更多元的渠道完善 AI 企业融资支持体系，并持续研究 AI 对增长、货币政策和金融稳定的影响；他说中国头部 AI 模型开发商融资结构“相对稳健”，更多靠股权、复杂债务有限——与某些国家 AI 投资高度依赖高风险借款和影子银行形成对比。他同时表示将保持适度宽松的货币政策。</p>
+        <div class="imp"><b>影响：</b>12/3–12/5 窗口内最实质的央行信号，给 A股 AI 板块一个政策托底预期；但没挡住 12/4 由美股消息主导的下跌。</div>
+        <p class="src">来源：<a href="https://en.people.cn/n3/2026/1204/c90000-20526092.html" target="_blank" rel="noopener">新华社经人民网英文版</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3 发布 · 12/4 报道</span><span class="tag">中国 AI</span><span class="tag pos">利好 · 国产算力链</span></div>
+        <h3>MiniMax 发布 M4：2.74 万亿参数，专为华为芯片打造</h3>
+        <p>MiniMax 12/3 发布原生多模态 MoE 模型 M4：总参数 <b>2.74 万亿</b>、每 token 激活 660 亿、100 万 token 上下文，训练与推理跑在<b>华为昇腾 950DT 和阿里平头哥真武 M890</b> 国产加速器上；API 定价输入 $0.80/百万 token、输出 $3.10。公司称单卡吞吐约为 Kimi K3.1 的 3 倍、Agent Arena 开源模型第一——<b>这些跑分与吞吐均为公司自报，尚待独立验证；开源权重尚未发布</b>，公司称将在安全审查后数周内放出。</p>
+        <div class="imp"><b>影响：</b>利好华为链、寒武纪等国产 AI/芯片股，MiniMax 港股 12/4 早盘大涨；对英伟达中国叙事是又一记边际利空。</div>
+        <p class="src">来源：<a href="https://technode.com/2026/12/04/minimax-launches-m4-flagship-model-with-million-token-context-and-domestic-chip-support/" target="_blank" rel="noopener">TechNode</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/3–12/4</span><span class="tag">中国 AI</span><span class="tag mix">混合 · 开源生态</span></div>
+        <h3>阿里开源 Qwen4-35B-A3B；DeepSeek 发布 AI 风险政策，可能不再放出前沿模型权重</h3>
+        <p>阿里 Qwen 团队 12/3–12/4 在 Hugging Face/ModelScope 放出 Qwen4 代首个开源模型 Qwen4-35B-A3B（Apache-2.0，激活参数约 30 亿，100 万上下文）。另一边，DeepSeek 12/3 发布 12 页《AI 系统风险管理政策》，把模型分 L1–L3 三级，L2 以上开源前需伦理委员会批准，前沿级模型可能<b>不再开放权重</b>。</p>
+        <div class="imp"><b>影响：</b>利好阿里及中国开源 AI 生态；但“开源权重永远免费流淌”的假设被打了个折——DeepSeek 的闸门可能放慢后续开源节奏。</div>
+        <p class="src">来源：<a href="https://kimkj.com/en/ai-board-en/?mod=document&uid=23879" target="_blank" rel="noopener">KimKJ 12/5 简报（汇总 12/3–12/4）</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4 约 12:30</span><span class="tag">海外央行</span><span class="tag neg">利空 · 印度利率敏感股；提醒全球紧缩未完</span></div>
+        <h3>印度央行加息 50bp 至 6.00%，2022 年 9 月以来最大幅度</h3>
+        <p>RBI 货币政策委员会以 5–1 票通过加息 <b>50bp 至 6.00%</b>（此前 5.50%），为连续第二次加息（10 月 +25bp），原因是 10 月通胀两年来首次突破 6% 上限；同时把 FY27 通胀预测上调至 5.3%、GDP 增速上调至 7.5%。下次会议 2027 年 2 月 3–5 日。</p>
+        <div class="imp"><b>影响：</b>印度银行股当日反而领涨大盘；对 A股/美股的意义是信号性的——全球紧缩还没结束，与美联储加息叙事互相强化，新兴市场利率压力仍在。</div>
+        <p class="src">来源：<a href="https://www.business-standard.com/finance/news/loans-to-get-dearer-as-rbi-hikes-repo-rate-by-50-bps-more-tightening-seen-126120401311_1.html" target="_blank" rel="noopener">Business Standard</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4 23:00</span><span class="tag">美国消费</span><span class="tag pos">温和利好 · 消费与美债</span></div>
+        <h3>密歇根大学消费者信心初值跳升至 55.7，通胀预期回落</h3>
+        <p>12 月消费者信心初值 <b>55.7</b>（11 月终值 51.5，市场预期约 53.0–53.4），为 10 个月高点；现状 50.8、预期 58.8（+11.2%）。1 年期通胀预期降至 <b>3.5%</b>（前值 3.7%），5 年期降至 3.2%。这是初值，仍可能修正；连续第四个月有六成以上受访者预期未来一年利率上升。</p>
+        <div class="imp"><b>影响：</b>对美国消费/可选消费和美债温和利好，但当天完全被 AI 抛售盖过。</div>
+        <p class="src">来源：<a href="https://www.reuters.com/business/us-consumer-sentiment-improves-further-early-december-2026-12-04/" target="_blank" rel="noopener">Reuters</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">12/4</span><span class="tag">利率 / 大宗</span><span class="tag mix">混合 · 债与黄金涨、油跌</span></div>
+        <h3>非农后美债收益率与美元回落，但 10 年期仍站在 5% 上方；油价跌约 1.4%</h3>
+        <p>10 年期美债收益率跌约 4–5bp 至约 <b>5.02%–5.04%</b>，2 年期跌约 5bp 至约 4.80%；美元指数跌至约 104.7–104.9，结束六连涨，但全周仍涨约 0.8%，收益率全周仍上行 6–12bp。商品：1 月 WTI -$1.21 至 $83.15（-1.43%），2 月 Brent -$1.31 至 $91.63（-1.41%），黄金约 $3,807（+0.96%）。</p>
+        <div class="imp"><b>影响：</b>10 年期在 5% 上方意味着全球贴现率仍压着长久期成长股和 A股估值；油价回落对航空/运输和中国、印度等进口国是小利好。</div>
+        <p class="src">来源：<a href="https://www.morningstar.com/news/dow-jones/202612043927/us-treasury-european-bond-yields-extend-falls-after-payrolls-miss-2nd-update" target="_blank" rel="noopener">Morningstar / Dow Jones</a></p></article>
+
+      <article class="evt"><div class="evt-top"><span class="evt-time mono">背景 · 11/27 与 11/30</span><span class="tag">中国政策背景</span><span class="tag pos">支撑 · A股政策底</span></div>
+        <h3>不是当天的事，但这是托住 A股的政策底：国务院+证监会稳市、两融保证金降至 80%</h3>
+        <p>11/27 国务院常务会议研究深化资本市场投融资改革，会议通稿<b>首次</b>明确提出“加力发挥‘国家队’稳市作用”、优化中央汇金类“平准基金”功能；证监会主席吴清同日表示将研究增量政策、完善稳市机制。另：沪深北交易所把<b>最低融资保证金比例从 100% 降至 80%，11/30 生效</b>（11/22 公布），11/30 当天融资余额单日增加 572.65 亿元至 2.2 万亿以上，为有记录以来第二大单日增幅。12/5 券商策略汇总把这套组合称为明确的“政策底”。</p>
+        <div class="imp"><b>影响：</b>利好券商、沪深300 与红利股，是对冲美股利空的主要国内力量；12/4 的 ETF 放量与托底相容，但<b>不能就此断定就是国家队在买</b>。</div>
+        <p class="src">来源：<a href="https://www.ichaoqi.com/guandian/2026/1130/91110.html" target="_blank" rel="noopener">钛媒体（11/27 证监会会议汇总）</a> · <a href="https://finance.sina.com.cn/jjxw/2026-12-02/doc-inkasuis9416607.shtml" target="_blank" rel="noopener">新浪财经（保证金比例）</a></p></article>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <h3>⏭️ 下周要盯的（还没发生，别当已落地）</h3>
+      <ul style="margin-top:0">
+        <li><b>12/10 周四 03:00（美东 12/9 14:00）· 美联储 FOMC 决议 + 点阵图：</b>路透调查 93 位经济学家<b>全部</b>预期加息 25bp 至 4.00%–4.25%。真正的变量是 <b>2027 年点阵图</b>：9 月中值是 2027 年底 4.125%，富国银行预期上调至 4.375%——点阵图偏鹰会继续压 AI/成长估值，偏鸽则是喘息。</li>
+        <li><b>12/9 美股盘后 · 博通、Adobe 财报：</b>与 FOMC 同晚。博通是 OpenAI/英伟达冲击后第一个 AI 资本开支读数（期权隐含波动约 ±7.2%），当晚波动大概率不小。</li>
+        <li><b>12/10 周四 21:30 · 美国 11 月 CPI：</b>决议后约 18 小时公布。WSJ 调查：整体环比 -0.1%、核心 +0.3%，同比整体 3.7%、核心 2.9%；核心若超预期，2027 年加息会被重新定价。</li>
+        <li><b>12 月中旬（日期未定）· 中央经济工作会议：</b>定 2027 年 GDP 目标与政策基调，<b>截至 12/5 日期尚未公布</b>。预期有分歧：UBS（12/2 预览）预计关键词“稳健”、目标维持 4.5%–5%；摩根士丹利则预计目标降至约 4.5%、政策利率维持 1.25%——两家说法不一致，当预期看，别当事实。在此之前的政治局会议有中文预览猜在 12/6–12/9，同样未证实。</li>
+        <li><b>12/11 美股盘后 · 纳指100 年度重组完整名单公布</b>（Anthropic 已确认纳入，21 日生效）；<b>12/17 · 美商务部长 Lutnick 到参议院银行委员会作证</b>，英伟达/出口管制还有后续标题风险。</li>
+        <li><b>持续跟踪：</b>英伟达在 5 天宽限期内补交 10-Q、NDAA 法案文本与表决进展、OpenAI 12 月营收是否继续停滞——任何一条出新消息，都是 NVDA 和 AI 链的新标题风险。</li>
+      </ul>
+      <p class="src" style="margin:10px 0 0">本区块为一般性研究整理，不构成投资建议。数据为 2026年12月5日晚间（北京时间）前公开报道口径，来源见每条标注；个别数字存在口径分歧处已在文中注明（如 A股下跌家数、比特币价格、加息概率）。</p>
+    </div>
+  </section>
 
   <!-- A股指数 -->
   <section class="section" id="a-index">
