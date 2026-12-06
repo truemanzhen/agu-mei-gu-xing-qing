@@ -281,7 +281,7 @@ html[data-hatch-size="watch_round"] .w-mid,html[data-hatch-size="watch_round"] .
     <p class="lead">12月4日，AI 交易集中降温，费城半导体单日 <strong>-6.40%</strong>，英伟达 <strong>-7.81%</strong>（财经媒体报道的 OpenAI 营收不及预期、英伟达 filing 延迟等传闻是催化剂之一，均未获官方确认，详见下方解读）。A股被亚太情绪拖下水，超 <strong>5,000 只</strong>个股下跌，沪深两市成交放量到 <strong>2.02 万亿</strong>（沪深京三市约 2.04 万亿）。只有白酒、银行、家电在抱团避险——茅台逆势重返 1,500 元。</p>
     <div class="snapshot-note">
       <span>📌</span>
-      <div><b>这是静态快照页，不是实时行情。</b> 本页数据在 2026年12月5日 13:50 抓取并写死，口径为 12月4日收盘。你每天打开看到的就是这一版；要更新到新一天，需要重新生成一版页面（把新代码发我，我帮你替换）。部署到 Cloudflare Pages 的方法在页面底部。</div>
+      <div><b>本页由 GitHub Actions 每天收盘后自动更新。</b>最新数据为 A股 12月4日收盘、美股 12月4日收盘（美东），由新浪财经公开行情接口抓取；指数、热门个股与观察池的价格每天更新，涨跌家数、PE 等暂不自动更新。下方“为什么跌”等文字复盘写的是 12月4日那天的事，仅供参考。本页内容为一般性研究，不是买卖建议。</div>
     </div>
   </div>
 
@@ -657,10 +657,10 @@ html[data-hatch-size="watch_round"] .w-mid,html[data-hatch-size="watch_round"] .
     <div class="section-head"><h2>推到 Cloudflare，每天打开就能看</h2><p>本页就是单个 HTML 文件，可直接部署</p></div>
     <div class="steps">
       <div class="step"><div class="step-num">1</div><h4>下载本页 HTML</h4><p>在 Muse 里导出 / 保存本页为 <code>index.html</code>。所有样式和数据都在这一个文件里，不需要其他文件。</p></div>
-      <div class="step"><div class="step-num">2</div><h4>Cloudflare Pages 直传</h4><p>打开 Cloudflare 控制台 → Workers &amp; Pages → Create → Pages → Upload assets，把 <code>index.html</code> 拖进去，起个名字部署，立刻得到一个 <code>*.pages.dev</code> 链接。</p></div>
-      <div class="step"><div class="step-num">3</div><h4>每天更新 = 覆盖上传</h4><p>静态页不会自己变价。第二天要新数据时，让我重新生成新版 <code>index.html</code>，在 Pages 项目里再传一次覆盖即可，链接不变。可绑你自己的域名（可选）。</p></div>
+      <div class="step"><div class="step-num">2</div><h4>Cloudflare Pages 接 GitHub</h4><p>Pages 项目已接本仓库（生产分支 main），检测到提交就自动部署，链接不变。</p></div>
+      <div class="step"><div class="step-num">3</div><h4>每天自动更新</h4><p>GitHub Actions 在每个交易日北京时间 17:05 左右拉取收盘价、更新本页并提交，Cloudflare 随后自动部署，全程不用手动点。</p></div>
     </div>
-    <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px">想要真正“打开自动实时刷新”的版本，需要接行情 API + 后端定时抓取，那就不属于静态页了 — 你需要的话我再帮你改成动态版方案。</p>
+    <p style="font-size:13px;color:var(--muted);line-height:1.6;margin-top:10px">自动更新由仓库里的 .github/workflows/daily-update.yml 与 scripts/update.py 实现，行情来自新浪财经公开接口（标普500 / 罗素2000 走东财接口兜底）。非交易日不提交；接口拉不到数时当天的数字保持上一版，绝不编造。</p>
   </section>
 
   <footer>
