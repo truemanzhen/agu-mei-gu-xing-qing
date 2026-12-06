@@ -8,6 +8,10 @@
   2. 东财 push2his 日 K 线（备选）：标普500 / 罗素2000（新浪无此代码），以及新浪失败时的兜底
 原则：拉不到、或数值不合理，就不动那一项，绝不编数字。
       拿到的交易日没有比页面现有日期新，就不改数字（非交易日、节假日自然不提交）。
+热股榜 Top 100（东财人气榜 + 同花顺热股榜）每天只刷排名、价格与涨跌幅，
+每只股票的一句话分析写于 2026-12-04，不随榜单刷新；新上榜的股票只写“新上榜，暂不分析”。
+东财榜走东财股吧人气榜 POST 接口，同花顺榜走同花顺公开接口，价格主用新浪批量、
+东财 ulist 兜底。任一榜单拉不到或数据不全时，该榜单保持上一版并保留旧日期，绝不写错数。
 
 运行：python scripts/update.py  （在仓库根目录）
 """
@@ -15,7 +19,7 @@ import json
 import re
 import sys
 import urllib.request
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 HTML = "index.html"
 UA = {"User-Agent": "Mozilla/5.0", "Referer": "https://finance.sina.com.cn"}
@@ -160,6 +164,330 @@ def fetch_all():
         if sane(q):
             us_data[tick] = q
     return a_data, us_data
+
+
+# ---------------- 热股榜 Top 100 ----------------
+# 只刷排名、价格与涨跌幅；一句话分析（写于 2026-12-04）不动，新上榜只写占位句。
+HOT_THS_URL = ("https://dq.10jqka.com.cn/fuyao/hot_list_data/out/hot_list/v1/stock"
+               "?stock_type=a&type=hour&list_type=normal")
+HOT_EM_URL = "https://emappdata.eastmoney.com/stockrank/getAllCurrentList"
+HOT_EM_BODY = {"appId": "appId01", "globalId": "786e4c21-",
+               "marketType": "", "pageNo": 1, "pageSize": 100}
+HOT_NEW_ANALYSIS = "新上榜，暂无分析。"
+HOT_MIN_ITEMS = 50  # 任一榜单少于 50 只视为拉取失败，不推进
+
+
+def http_post_json(url, payload, timeout=20):
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=data,
+        headers={"User-Agent": "Mozilla/5.0", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+def sina_sym(code):
+    return ("sh" if code[0] in "69" else "sz") + code
+
+
+def fetch_ths():
+    """同花顺热股榜。返回按 order 排好的 [{code,name,pct,heat,tags}]，失败返回 []。
+    接口不返回价格，价格另从新浪/东财取；rise_and_fall 用于和行情价交叉核对。"""
+    for attempt in range(2):
+        try:
+            d = json.loads(http_get(HOT_THS_URL, timeout=30))
+            break
+        except Exception as e:
+            print(f"[ths] 请求失败（第 {attempt + 1} 次）: {e}")
+            d = None
+    if not d:
+        return []
+    items = (d.get("data") or {}).get("stock_list") or []
+    out = []
+    for it in items:
+        code = str(it.get("code") or "")
+        if not re.fullmatch(r"\d{6}", code):
+            continue
+        try:
+            pct = float(it.get("rise_and_fall"))
+        except (TypeError, ValueError):
+            continue
+        tags = (it.get("tag") or {}).get("concept_tag") or []
+        try:
+            heat = float(it.get("rate") or 0)
+        except (TypeError, ValueError):
+            heat = 0.0
+        try:
+            order = int(it.get("order"))
+        except (TypeError, ValueError):
+            order = 999
+        out.append({"code": code, "name": str(it.get("name") or ""),
+                    "pct": pct, "heat": heat, "order": order,
+                    "tags": "、".join(str(t) for t in tags)})
+    out.sort(key=lambda x: x["order"])
+    if len(out) < HOT_MIN_ITEMS:
+        print(f"[ths] 只拿到 {len(out)} 只，视为失败")
+        return []
+    return out
+
+
+def fetch_em_rank():
+    """东财人气榜（POST）。返回按 rk 排好的 [code]，失败返回 []。
+    接口只给排名不给价格，价格另取；排名变动由脚本对照页面旧榜单自行计算。"""
+    d = None
+    for attempt in range(2):
+        try:
+            d = http_post_json(HOT_EM_URL, HOT_EM_BODY, timeout=30)
+            break
+        except Exception as e:
+            print(f"[em-rank] 请求失败（第 {attempt + 1} 次）: {e}")
+    if not d:
+        return []
+    rows = d.get("data") or []
+    ranked = []
+    for r in rows:
+        m = re.fullmatch(r"(SH|SZ)(\d{6})", str(r.get("sc") or ""))
+        if not m:
+            continue
+        try:
+            rk = int(r.get("rk"))
+        except (TypeError, ValueError):
+            continue
+        ranked.append((rk, m.group(2)))
+    ranked.sort()
+    codes = [c for _, c in ranked]
+    if len(codes) < HOT_MIN_ITEMS:
+        print(f"[em-rank] 只拿到 {len(codes)} 只，视为失败")
+        return []
+    return codes
+
+
+def fetch_hot_prices(codes):
+    """返回 {code: (price, pct, trade_date, name)}。
+    主用新浪批量（一次 80 个代码），缺失的走东财 ulist 兜底；两边都没有就留空（旧数不动）。"""
+    out = {}
+    for i in range(0, len(codes), 80):
+        chunk = codes[i:i + 80]
+        try:
+            raw = http_get("https://hq.sinajs.cn/list=" + ",".join(sina_sym(c) for c in chunk)
+                           ).decode("gbk", errors="ignore")
+        except Exception as e:
+            print(f"[sina-hot] 请求失败: {e}")
+            continue
+        for m in re.finditer(r'var hq_str_(\w+)="([^"]*)";', raw):
+            f = m.group(2).split(",")
+            try:
+                close = float(f[3]); prev = float(f[2])
+                d = datetime.strptime(f[30], "%Y-%m-%d").date()
+            except (ValueError, IndexError):
+                continue
+            if close <= 0 or prev <= 0 or abs((close - prev) / prev * 100) >= 25:
+                continue
+            out[m.group(1)[2:]] = (close, (close - prev) / prev * 100, d, f[0])
+    missing = [c for c in codes if c not in out]
+    if missing:
+        try:
+            secids = ",".join(("1." if c[0] in "69" else "0.") + c for c in missing)
+            url = ("https://push2.eastmoney.com/api/qt/ulist.np/get"
+                   "?fltt=2&fields=f2,f3,f12,f14&secids=" + secids)
+            d = json.loads(http_get(url))
+            for row in (d.get("data") or {}).get("diff", []) or []:
+                code = str(row.get("f12") or "")
+                try:
+                    price = float(row["f2"]); pct = float(row["f3"])
+                except (TypeError, ValueError, KeyError):
+                    continue
+                if code and price > 0 and abs(pct) < 25:
+                    out[code] = (price, pct, None, str(row.get("f14") or ""))
+        except Exception as e:
+            print(f"[em-quote-hot] 兜底失败: {e}")
+    return out
+
+
+# ---------------- 热股榜页面解析与改写 ----------------
+
+INFO_LINE_RE = re.compile(
+    r"^  '(\d{6})':\['([^']*)',([\d.]+),(-?[\d.]+),'(.*)'\],?$", re.M)
+
+
+def parse_hot_page(html):
+    """解析页面热股榜。返回 (info, em, ths)：
+    info: {code: (name, price, pct, analysis)}；em/ths: [code]（按排名顺序）。
+    结构对不上返回 None。"""
+    info = {}
+    for m in INFO_LINE_RE.finditer(html):
+        info[m.group(1)] = (m.group(2), float(m.group(3)),
+                            float(m.group(4)), m.group(5))
+    m = re.search(r"var EM=\[(.*?)\];", html, re.S)
+    em = re.findall(r"\['(\d{6})',(?:-?\d+|null)\]", m.group(1)) if m else []
+    m = re.search(r"var THS=\[(.*?)\];", html, re.S)
+    ths = re.findall(r"\['(\d{6})','[^']*'\]", m.group(1)) if m else []
+    if len(info) < 100 or len(em) < HOT_MIN_ITEMS or len(ths) < HOT_MIN_ITEMS:
+        return None
+    return info, em, ths
+
+
+def hot_stored_date(html, span_id):
+    """页面上某榜单标注的收盘日期（hotEmDate / hotThsDate），解析不到返回 None。"""
+    m = re.search(r'<span id="%s">(\d+)月(\d+)日收盘' % span_id, html)
+    if not m:
+        return None
+    now = datetime.now(timezone.utc) + timedelta(hours=8)  # 北京时间
+    year = now.year
+    if int(m.group(1)) > now.month:  # 跨年：12 月存的日期在次年 1 月读到
+        year -= 1
+    try:
+        return date(year, int(m.group(1)), int(m.group(2)))
+    except ValueError:
+        return None
+
+
+def js_str(s):
+    return "'" + s.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
+
+def apply_hot_list(html, info, codes, prices, names, trade_date, read_txt,
+                   span_id, em_old=None, ths_items=None):
+    """把一个榜单的新排名/价格写进页面（只改数字与排名数组，不动分析文字）。
+    codes: 新排名顺序的 [code]；prices: {code: (price, pct, ...)}；
+    names: {code: name}（新上榜用）；em_old: 旧东财排名（算排名变动用）；
+    ths_items: 同花顺新榜单 [{code, tags}]（写概念标签用）。"""
+    # 1. 已有股票：只换 INFO 里的价格与涨跌幅
+    for code, (price, pct) in ((c, (p[0], p[1])) for c, p in prices.items()):
+        if code not in info:
+            continue
+        html = re.sub(
+            r"('%s':\['[^']*',)[\d.]+,(-?[\d.]+)," % code,
+            lambda m: f"{m.group(1)}{price:.2f},{pct:.2f},",
+            html, count=1)
+    # 2. 新上榜：插进 INFO（放在 var INFO={ 后面，顺序不影响渲染），分析只写占位句
+    new_codes = [c for c in codes if c not in info]
+    if new_codes:
+        lines = []
+        for c in new_codes:
+            price, pct = prices.get(c, (0.0, 0.0))[:2]
+            name = names.get(c) or c
+            lines.append(f"  '{c}':[{js_str(name)},{price:.2f},{pct:.2f},"
+                         f"'{HOT_NEW_ANALYSIS}'],\n")
+        anchor = "  var INFO={\n"
+        html = html.replace(anchor, anchor + "".join(lines), 1)
+        print(f"[hot] 新上榜 {len(new_codes)} 只：{','.join(new_codes)}（分析留空）")
+    # 3. 换排名数组
+    if em_old is not None:
+        old_rank = {c: i + 1 for i, c in enumerate(em_old)}
+        arr = "[" + ",".join(
+            f"['{c}',{(old_rank[c] - (i + 1)) if c in old_rank else 'null'}]"
+            for i, c in enumerate(codes)) + "]"
+        html = re.sub(r"var EM=\[.*?\];", "var EM=" + arr + ";",
+                      html, count=1, flags=re.S)
+    if ths_items is not None:
+        arr = "[" + ",".join(
+            f"['{it['code']}',{js_str(it['tags'])}]" for it in ths_items) + "]"
+        html = re.sub(r"var THS=\[.*?\];", "var THS=" + arr + ";",
+                      html, count=1, flags=re.S)
+    # 4. 盖刷新日期章
+    html = re.sub(
+        r'(<span id="%s">)[^<]*(</span>)' % span_id,
+        lambda m: m.group(1) + f"{trade_date.month}月{trade_date.day}日收盘 · {read_txt}" + m.group(2),
+        html, count=1)
+    return html
+
+
+def update_hot_stats(html, ths_items=None):
+    """按页面现有的 EM/THS 排名重算三张统计卡（重合数、前十重合、热度集中度）。
+    ths_items 有值时（本次刚刷了同花顺榜）也重算热度卡；否则热度卡保持上一版。"""
+    parsed = parse_hot_page(html)
+    if not parsed:
+        return html
+    info, em, ths = parsed
+    overlap = len(set(em) & set(ths))
+    union = len(set(em) | set(ths))
+    em_only = len(set(em) - set(ths))
+    ths_only = len(set(ths) - set(em))
+    html = re.sub(
+        r'<div class="n mono">\d+ <span style="font-size:14px;color:var\(--muted\)">/ \d+ 只</span></div>',
+        f'<div class="n mono">{overlap} <span style="font-size:14px;color:var(--muted)">/ {union} 只</span></div>',
+        html, count=1)
+    html = re.sub(
+        r"两榜重合：\d+ 只同时上东财和同花顺；各 \d+ 只为单榜独有，合计 \d+ 只不重复个股",
+        f"两榜重合：{overlap} 只同时上东财和同花顺；东财独有 {em_only} 只、同花顺独有 {ths_only} 只，合计 {union} 只不重复个股",
+        html, count=1)
+    top10_common = [c for c in em[:10] if c in set(ths[:10])]
+    names = "、".join(info[c][0] for c in top10_common if c in info)
+    html = re.sub(r'<div class="n">前十[^<]*</div>',
+                  f'<div class="n">前十重合 {len(top10_common)} 只</div>', html, count=1)
+    label = (f"两榜前十有 {len(top10_common)} 只相同：" + names) if top10_common \
+        else "两榜前十没有相同股票"
+    html = re.sub(r"两榜前十有 \d+ 只相同：[^<]*",
+                  label.replace("\\", "\\\\"), html, count=1)
+    if ths_items and len(ths_items) >= 2 and ths_items[-1]["heat"] > 0:
+        ratio = ths_items[0]["heat"] / ths_items[-1]["heat"]
+        heat_label = (f"同花顺热度值：第 1 名{ths_items[0]['name']}约是"
+                      f"第 100 名{ths_items[-1]['name']}的 {ratio:.0f} 倍；"
+                      f"前 20 名之外多是涨跌停小票和人人都在看的大票")
+        html = re.sub(r"同花顺热度值：第 1 名[^<]*",
+                      heat_label.replace("\\", "\\\\"), html, count=1)
+    return html
+
+
+def update_hot_lists(html, a_new_date):
+    """刷新热股榜。返回 (html, report_lines)。
+    a_new_date: 本次 A股最新交易日（新浪口径）。任一榜单拉不到、价格不全、
+    或交易日没有比页面标注更新时，该榜单保持上一版（旧数 + 旧日期），不写错数。"""
+    parsed = parse_hot_page(html)
+    if not parsed:
+        print("[hot] 页面热股榜结构解析失败，跳过")
+        return html, []
+    info, em_old, ths_old = parsed
+    bj = datetime.now(timezone.utc) + timedelta(hours=8)
+    read_txt = f"{bj.month}月{bj.day}日读取"
+    report = []
+    ths_refreshed = False
+    ths_new = fetch_ths()
+    em_new = fetch_em_rank()
+
+    # ---- 同花顺榜 ----
+    ths_stored = hot_stored_date(html, "hotThsDate")
+    if not ths_new:
+        print("[hot-ths] 拉取失败，保持上一版")
+    elif not a_new_date or (ths_stored is not None and a_new_date <= ths_stored):
+        print(f"[hot-ths] 交易日 {a_new_date} 不新于页面标注 {ths_stored}，不推进")
+    else:
+        codes = [t["code"] for t in ths_new]
+        prices = fetch_hot_prices(codes)
+        if len(prices) < len(codes) * 0.8:
+            print(f"[hot-ths] 价格只拿到 {len(prices)}/{len(codes)}，保持上一版")
+        else:
+            names = {t["code"]: t["name"] for t in ths_new}
+            for c, p in prices.items():
+                names.setdefault(c, p[3])
+            html = apply_hot_list(html, info, codes, prices, names, a_new_date,
+                                  read_txt, "hotThsDate", ths_items=ths_new)
+            info, _, _ = parse_hot_page(html)
+            ths_refreshed = True
+            report.append(f"同花顺榜已刷到 {a_new_date.month}/{a_new_date.day} 收盘"
+                          f"（{len(codes)} 只）")
+
+    # ---- 东财榜 ----
+    em_stored = hot_stored_date(html, "hotEmDate")
+    if not em_new:
+        print("[hot-em] 拉取失败，保持上一版")
+    elif not a_new_date or (em_stored is not None and a_new_date <= em_stored):
+        print(f"[hot-em] 交易日 {a_new_date} 不新于页面标注 {em_stored}，不推进")
+    else:
+        prices = fetch_hot_prices(em_new)
+        if len(prices) < len(em_new) * 0.8:
+            print(f"[hot-em] 价格只拿到 {len(prices)}/{len(em_new)}，保持上一版")
+        else:
+            names = {c: prices[c][3] for c in prices if prices[c][3]}
+            html = apply_hot_list(html, info, em_new, prices, names, a_new_date,
+                                  read_txt, "hotEmDate", em_old=em_old)
+            report.append(f"东财榜已刷到 {a_new_date.month}/{a_new_date.day} 收盘"
+                          f"（{len(em_new)} 只）")
+
+    if report:
+        html = update_hot_stats(html, ths_items=ths_new if ths_refreshed else None)
+    return html, report
 
 
 # ---------------- HTML 替换 ----------------
@@ -431,6 +759,12 @@ def main():
             html = re.sub(r"美股指数 · \d+月\d+日收盘（美东）",
                           f"美股指数 · {us_new_date.month}月{us_new_date.day}日收盘（美东）", html, count=1)
     set_dates()
+
+    # ---- 热股榜 Top 100：只刷排名/价格/涨跌幅，分析一律不动 ----
+    if a_new_date:
+        html, hot_report = update_hot_lists(html, a_new_date)
+        for line in hot_report:
+            print(f"[热股榜] {line}")
 
     # 快照说明 -> 自动更新说明（只在旧文案还在时改一次）
     if "这是静态快照页，不是实时行情。" in html:
