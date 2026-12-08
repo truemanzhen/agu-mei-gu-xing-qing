@@ -613,7 +613,10 @@ def main():
     # A股最新交易日（以任一指数的日期为准）
     a_dates = [q["date"] for q in a_data.values()]
     a_new_date = max(a_dates) if a_dates else None
-    us_dates = [q["date"] for q in us_data.values()]
+    # 美股日期只取指数口径：个股盘前报价会带当天日期（如 Dec 8 04:16AM EST），
+    # 会把“最新美股收盘日”误判成还没收盘的当天；指数在盘前仍显示上个收盘日。
+    us_idx_names = list(US_INDICES_SINA) + list(US_INDICES_EM)
+    us_dates = [us_data[n]["date"] for n in us_idx_names if n in us_data]
     us_new_date = max(us_dates) if us_dates else None
 
     a_advance = bool(a_new_date and (a_page_date is None or a_new_date > a_page_date))
@@ -753,7 +756,7 @@ def main():
                           f"A股指数 · {a_new_date.month}月{a_new_date.day}日收盘", html, count=1)
             html = re.sub(r"A股选股分析 · 观察池与框架（\d+/\d+ 收盘）",
                           f"A股选股分析 · 观察池与框架（{a_new_date.month}/{a_new_date.day} 收盘）", html, count=1)
-            html = re.sub(r"价格均为 <b>\d+年\d+月\d+日收盘价（Finnhub 核实口径）</b>",
+            html = re.sub(r"价格均为 <b>\d+年\d+月\d+日收盘价（(?:Finnhub 核实口径|新浪公开行情口径)）</b>",
                           f"价格均为 <b>{a_new_date.year}年{a_new_date.month}月{a_new_date.day}日收盘价（新浪公开行情口径）</b>", html, count=1)
         if us_advance:
             html = re.sub(r"美股指数 · \d+月\d+日收盘（美东）",
@@ -808,7 +811,7 @@ def main():
     if a_advance or us_advance:
         a_txt = f"{a_new_date.year}年{a_new_date.month}月{a_new_date.day}日" if a_new_date else "最新交易日"
         us_txt = f"{us_new_date.year}年{us_new_date.month}月{us_new_date.day}日" if us_new_date else "最新交易日"
-        html = re.sub(r"均为 2026年12月4日收盘口径，抓取于 2026年12月5日",
+        html = re.sub(r"(?:均为 2026年12月4日收盘口径，抓取于 2026年12月5日|A股为 \d+年\d+月\d+日收盘口径，美股为 \d+年\d+月\d+日收盘口径，由 GitHub Actions 自动抓取更新)",
                       f"A股为 {a_txt}收盘口径，美股为 {us_txt}收盘口径，由 GitHub Actions 自动抓取更新",
                       html, count=1)
 
