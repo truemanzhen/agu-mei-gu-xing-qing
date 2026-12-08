@@ -758,6 +758,19 @@ def main():
         if us_advance:
             html = re.sub(r"美股指数 · \d+月\d+日收盘（美东）",
                           f"美股指数 · {us_new_date.month}月{us_new_date.day}日收盘（美东）", html, count=1)
+        # ---- 顶栏日期徽标与状态 pill：跟着最新交易日走，别再停在建页那天 ----
+        if a_new_date:
+            wd = "周一 周二 周三 周四 周五 周六 周日".split()[a_new_date.weekday()]
+            html = re.sub(r'<span class="date-badge">[^<]*</span>',
+                          f'<span class="date-badge">{a_new_date.month}月{a_new_date.day}日 · {wd}</span>',
+                          html, count=1)
+            html = re.sub(r'<span class="pill closed">A股 [^<]*</span>',
+                          f'<span class="pill closed">A股 收盘 · {a_new_date.month}月{a_new_date.day}日</span>',
+                          html, count=1)
+        if us_new_date:
+            html = re.sub(r'<span class="pill closed">美股 [^<]*</span>',
+                          f'<span class="pill closed">美股 收盘 · {us_new_date.month}月{us_new_date.day}日（美东）</span>',
+                          html, count=1)
     set_dates()
 
     # ---- 热股榜 Top 100：只刷排名/价格/涨跌幅，分析一律不动 ----
